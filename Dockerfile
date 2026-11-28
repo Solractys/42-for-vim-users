@@ -57,6 +57,10 @@ RUN set -eu; \
     python3 /usr/local/lib/configure-lazy42.py "$HOME/.config/nvim"; \
     chown -R "$CADET_UID:$CADET_GID" "$HOME"
 
+RUN git config --global user.name $USER42
+
+RUN git config --global user.email $MAIL42
+
 USER ${CADET_UID}:${CADET_GID}
 WORKDIR /workspace
 CMD ["nvim"]

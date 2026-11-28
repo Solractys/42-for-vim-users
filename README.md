@@ -10,21 +10,13 @@ disponível na máquina. A imagem suporta `amd64` e `arm64`.
 1. Copie `.env.example` para `.env`. Preencha `USER42` e `MAIL42` com seu
    login e e-mail da intra. Para abrir um projeto existente, informe o caminho
    absoluto da pasta em `PROJECT_DIR`. O padrão é a pasta deste ambiente.
-2. No Linux com Docker convencional, ajuste `CADET_UID` e `CADET_GID` para os
-   valores de `id -u` e `id -g` se forem diferentes de 1000. Assim, os arquivos
-   criados no projeto pertencem ao seu usuário. No Linux com Docker rootless,
-   use `CADET_UID=0` e `CADET_GID=0` para usar o mapeamento do seu usuário do host.
-3. Na pasta deste ambiente, execute:
-
-   ```sh
-   docker compose build
-   docker compose run --rm cadet
-   ```
+2. Configure o alias da seção abaixo e execute `cadet` na pasta do projeto.
+   Na primeira execução, o launcher constrói a imagem para os IDs detectados.
 
 A primeira abertura baixa os plugins e parsers. O build e essa instalação
-precisam de acesso à internet. O volume do Docker guarda os plugins, os
-parsers e o estado do Neovim entre execuções. Para exibir os ícones, selecione
-uma Nerd Font no terminal da máquina.
+precisam de acesso à internet. Os volumes do Docker guardam a configuração,
+os plugins, os parsers e o estado do Neovim entre execuções. Para exibir os
+ícones, selecione uma Nerd Font no terminal da máquina.
 
 ## Acesso de qualquer diretório
 
@@ -52,7 +44,39 @@ O alias lê o login, o e-mail e os ajustes de permissões do `.env` deste
 ambiente. Para o alias, a pasta de onde você chama `cadet` tem prioridade
 sobre `PROJECT_DIR`.
 
-## Uso diário com Compose
+No Linux com Docker convencional, o launcher usa os IDs do usuário do host.
+Com Docker rootless, usa UID e GID `0` no contêiner, que correspondem ao
+usuário que executa o daemon. Se você já definiu `CADET_UID` e `CADET_GID` no
+`.env`, esses valores têm prioridade. Remova as duas linhas para usar a
+detecção automática. A pasta do projeto precisa permitir escrita ao
+usuário do host.
+
+Use `cadet --build` para reconstruir a imagem e abrir o Bash.
+
+## Personalizar o Neovim
+
+Na primeira sessão com o volume de configuração, o Docker copia o lazy-42
+da imagem para `~/.config/nvim`. Para mudar uma opção, execute
+`nvim ~/.config/nvim/lua/config/options.lua` dentro do `cadet` e salve.
+As alterações ficam disponíveis nas próximas sessões, inclusive ao abrir o
+`cadet` de outro projeto. Reconstruir a imagem preserva a configuração
+do volume existente. Mantenha os mesmos valores de `CADET_UID` e
+`CADET_GID` para continuar usando o mesmo volume.
+
+Para verificar o fluxo em duas sessões, use uma opção visível, como a
+numeração relativa:
+
+1. Execute `cadet` e abra `nvim ~/.config/nvim/lua/config/options.lua`.
+2. Adicione `vim.opt.relativenumber = false`, salve com `:wq` e saia do
+   Bash com `exit`.
+3. Execute `cadet nvim` e digite `:set relativenumber?`. O resultado
+   esperado é `norelativenumber`.
+
+## Uso direto com Compose
+
+Ao chamar o Compose diretamente, defina `CADET_UID` e `CADET_GID` no
+`.env` se precisar de valores diferentes do padrão `1000:1000`, e execute
+`docker compose build` antes da primeira sessão.
 
 ```sh
 docker compose run --rm cadet nvim main.c

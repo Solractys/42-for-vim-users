@@ -9,12 +9,40 @@ if [[ ! -f "$env_file" ]]; then
     env_file=/dev/null
 fi
 
+rebuild=false
+if [[ "${1:-}" == --build ]]; then
+    rebuild=true
+    shift
+fi
+
 if (( $# == 0 )); then
     set -- bash
 fi
 
-PROJECT_DIR="$project_dir" exec docker compose \
-    --project-directory "$environment_dir" \
-    --env-file "$env_file" \
-    -f "$environment_dir/compose.yaml" \
-    run --rm cadet "$@"
+default_uid=1000
+default_gid=1000
+if [[ "$(uname -s)" == Linux ]]; then
+    security_options="$(docker info --format '{{range .SecurityOptions}}{{println .}}{{end}}')"
+    if [[ "$security_options" == *name=rootless* ]]; then
+        default_uid=0
+        default_gid=0
+    else
+        default_uid="$(id -u)"
+        default_gid="$(id -g)"
+    fi
+fi
+
+export PROJECT_DIR="$project_dir"
+export CADET_DEFAULT_UID="$default_uid" CADET_DEFAULT_GID="$default_gid"
+compose=(docker compose
+    --project-directory "$environment_dir"
+    --env-file "$env_file"
+    -f "$environment_dir/compose.yaml"
+)
+
+image="$("${compose[@]}" config --images)"
+if [[ "$rebuild" == true ]] || ! docker image inspect "$image" >/dev/null 2>&1; then
+    "${compose[@]}" build cadet
+fi
+
+exec "${compose[@]}" run --rm --pull never cadet "$@"

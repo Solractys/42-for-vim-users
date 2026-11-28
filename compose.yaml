@@ -1,10 +1,11 @@
 services:
   cadet:
+    image: "docker-nvim-cadet:${CADET_UID:-${CADET_DEFAULT_UID:-1000}}-${CADET_GID:-${CADET_DEFAULT_GID:-1000}}"
     build:
       context: .
       args:
-        CADET_UID: "${CADET_UID:-1000}"
-        CADET_GID: "${CADET_GID:-1000}"
+        CADET_UID: "${CADET_UID:-${CADET_DEFAULT_UID:-1000}}"
+        CADET_GID: "${CADET_GID:-${CADET_DEFAULT_GID:-1000}}"
     init: true
     stdin_open: true
     tty: true
@@ -19,7 +20,10 @@ services:
         bind:
           create_host_path: false
       - nvim-data:/home/cadet/.local
+      - nvim-config:/home/cadet/.config/nvim
 
 volumes:
   nvim-data:
-    name: "${COMPOSE_PROJECT_NAME:-docker-nvim}-data-${CADET_UID:-1000}-${CADET_GID:-1000}"
+    name: "${COMPOSE_PROJECT_NAME:-docker-nvim}-data-${CADET_UID:-${CADET_DEFAULT_UID:-1000}}-${CADET_GID:-${CADET_DEFAULT_GID:-1000}}"
+  nvim-config:
+    name: "${COMPOSE_PROJECT_NAME:-docker-nvim}-config-${CADET_UID:-${CADET_DEFAULT_UID:-1000}}-${CADET_GID:-${CADET_DEFAULT_GID:-1000}}"
