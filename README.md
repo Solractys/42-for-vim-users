@@ -26,7 +26,33 @@ precisam de acesso à internet. O volume do Docker guarda os plugins, os
 parsers e o estado do Neovim entre execuções. Para exibir os ícones, selecione
 uma Nerd Font no terminal da máquina.
 
-## Uso diário
+## Acesso de qualquer diretório
+
+Adicione a linha abaixo ao `~/.bashrc` ou `~/.zshrc`, usando o caminho
+absoluto deste repositório:
+
+```sh
+alias cadet='"/caminho/para/docker-nvim/bin/cadet"'
+```
+
+Abra um novo terminal e execute `cadet` de dentro da pasta do seu projeto.
+A pasta atual será montada em `/workspace`, e o comando abrirá o Bash ali.
+Use `nvim`, `make`, `git` e as demais ferramentas na sessão. Ao sair com
+`exit`, o contêiner é removido e os arquivos do projeto ficam no host.
+
+Você também pode executar um comando avulso:
+
+```sh
+cadet nvim main.c
+cadet make
+cadet norminette
+```
+
+O alias lê o login, o e-mail e os ajustes de permissões do `.env` deste
+ambiente. Para o alias, a pasta de onde você chama `cadet` tem prioridade
+sobre `PROJECT_DIR`.
+
+## Uso diário com Compose
 
 ```sh
 docker compose run --rm cadet nvim main.c

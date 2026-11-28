@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+project_dir="$(pwd -P)"
+environment_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd -P)"
+
+env_file="$environment_dir/.env"
+if [[ ! -f "$env_file" ]]; then
+    env_file=/dev/null
+fi
+
+if (( $# == 0 )); then
+    set -- bash
+fi
+
+PROJECT_DIR="$project_dir" exec docker compose \
+    --project-directory "$environment_dir" \
+    --env-file "$env_file" \
+    -f "$environment_dir/compose.yaml" \
+    run --rm cadet "$@"
